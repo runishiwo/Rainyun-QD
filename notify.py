@@ -13,6 +13,7 @@ import time
 import urllib.parse
 from email.header import Header
 from email.mime.text import MIMEText
+from email.utils import formataddr
 
 import requests
 
@@ -125,7 +126,9 @@ def smtp_mail(title, content):
     sender_name = _env("SMTP_NAME", "雨云签到")
     msg = MIMEText(content, "plain", "utf-8")
     msg["Subject"] = Header(title, "utf-8")
-    msg["From"] = f"{sender_name} <{mail}>"
+    # 显示名走 RFC2047 编码：直接拼中文到 From 会被 QQ 邮箱拒收
+    # （550 The "From" header is missing or invalid）
+    msg["From"] = formataddr((str(Header(sender_name, "utf-8")), mail))
     msg["To"] = mail
     try:
         if ssl_on:
