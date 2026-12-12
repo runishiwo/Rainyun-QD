@@ -138,8 +138,10 @@ class RainyunBrowser:
         co.set_argument("--window-size=1280,900")
         co.set_argument("--no-sandbox")             # docker / CI 必须
         co.set_argument("--disable-dev-shm-usage")  # CI 内存小、/dev/shm 有限
-        co.set_argument("--disable-gpu")
-        co.set_argument("--disable-software-rasterizer")
+        if	HEADLESS:
+           	#	无头特征项：有头模式（xvfb）下不加，避免被	Cap	识别为自动化环境
+        	co.set_argument("--disable-gpu")
+            co.set_argument("--disable-software-rasterizer")
         co.set_argument("--disable-blink-features=AutomationControlled")
         co.set_user_agent(UA)                       # 关键：避免 HeadlessChrome UA
         # 用临时目录当浏览器配置目录，避免无写权限
