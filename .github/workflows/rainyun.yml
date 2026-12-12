@@ -17,7 +17,7 @@ concurrency:
 jobs:
   sign-in:
     runs-on: ubuntu-latest
-    timeout-minutes: 900
+    timeout-minutes: 30
 
     steps:
       - name: 拉取代码
@@ -47,7 +47,7 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y --no-install-recommends google-chrome-stable
           fi
-          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk xvfb
           google-chrome --version
 
       - name: 确保 temp 目录存在
@@ -95,14 +95,14 @@ jobs:
           PUSH_KEY: ${{ secrets.PUSH_KEY }}                  # 兼容旧版/Turbo 版
 
           # —— 运行参数 ——
-          HEADLESS: 'true'          # CI 里没有显示器，必须无头
+          HEADLESS: 'false'         # xvfb 虚拟显示器 + 有头模式，避开 Cap 无头检测
           DEBUG: 'false'            # 改 true 输出更多排错信息
           CHROME_PATH: /usr/bin/google-chrome
           CHECKIN_REWARD: ${{ vars.CHECKIN_REWARD || 'point' }}
           ACCOUNT_DELAY: ${{ vars.ACCOUNT_DELAY || '10' }}
         run: |
           set -o pipefail
-          python rainyun.py 2>&1 | tee run.log
+          xvfb-run -a python rainyun.py 2>&1 | tee run.log
 
       - name: 保存运行日志
         if: always()
