@@ -142,8 +142,11 @@ class RainyunBrowser:
             # 无头特征项：有头模式（xvfb）下不加，避免被 Cap 识别为自动化环境
             co.set_argument("--disable-gpu")
             co.set_argument("--disable-software-rasterizer")
-        co.set_argument("--disable-blink-features=AutomationControlled")
-        co.set_user_agent(UA)                       # 关键：避免 HeadlessChrome UA
+        if HEADLESS:
+            # 干净浏览器：有头模式下不加 AutomationControlled 标志、不改 UA，
+            # Cap 会把指纹篡改识别为自动化（chizw/Rainyun-Qiandao 实测）
+            co.set_argument("--disable-blink-features=AutomationControlled")
+            co.set_user_agent(UA)                   # 无头时避免 HeadlessChrome UA
         # 用临时目录当浏览器配置目录，避免无写权限
         user_dir = os.environ.get("BROWSER_DATA_DIR", "").strip()
         if not user_dir:
@@ -358,7 +361,7 @@ class RainyunBrowser:
         btn.click()
         # 等控件出现并点击；控件一出现就点，不等满
         widget_seen = False
-        for _ in range(10):
+        for _ in range(30):
             time.sleep(0.7)
             if self._widget_exists():
                 widget_seen = True
